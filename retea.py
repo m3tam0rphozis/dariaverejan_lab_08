@@ -1,47 +1,80 @@
 def citeste_retea(nume_fisier):
     try:
         f = open(nume_fisier, "r")
-        linii = [l.strip() for l in f if l.strip() != ""]
+        linii_fisier = f.readlines()
         f.close()
     except FileNotFoundError:
         print("Eroare: Fisierul nu exista.")
         return None
 
+    linii = []
+    for l in linii_fisier:
+        if l.strip() != "":
+            linii.append(l.strip())
+
+    if len(linii) == 0:
+        print("Eroare: Fisierul este gol.")
+        return None
+
+    p = linii[0].split()
+    if len(p) != 2:
+        print("Eroare: Prima linie trebuie sa aiba 2 numere (n si m).")
+        return None
+
     try:
-        n, m = map(int, linii[0].split())
-        if n <= 0 or m < 0 or len(linii) - 1 != m:
-            print("Eroare: Numar invalid de noduri sau muchii.")
+        n = int(p[0])
+        m = int(p[1])
+    except ValueError:
+        print("Eroare: n si m trebuie sa fie numere intregi.")
+        return None
+
+    if n <= 0 or m < 0 or len(linii) - 1 != m:
+        print("Eroare: Numar invalid de noduri sau muchii.")
+        return None
+
+    a = []
+    for i in range(n):
+        rand = []
+        for j in range(n):
+            rand.append(0)
+        a.append(rand)
+
+    for i in range(1, m + 1):
+        p = linii[i].split()
+        if len(p) != 2:
+            print("Eroare: Fiecare muchie trebuie sa aiba 2 noduri.")
             return None
 
-        a = []
-        for i in range(n):
-            a.append([0] * n)
+        try:
+            u = int(p[0])
+            v = int(p[1])
+        except ValueError:
+            print("Eroare: Nodurile trebuie sa fie numere intregi.")
+            return None
 
-        for i in range(1, m + 1):
-            u, v = map(int, linii[i].split())
-            if u < 1 or u > n or v < 1 or v > n:
-                print("Eroare: Nod in afara intervalului 1..n.")
-                return None
-            if u == v:
-                print("Eroare: Nu sunt permise bucle.")
-                return None
-            if a[u - 1][v - 1] == 1:
-                print("Eroare: Muchie duplicata.")
-                return None
+        if u < 1 or u > n or v < 1 or v > n:
+            print("Eroare: Nod in afara intervalului 1..n.")
+            return None
+        if u == v:
+            print("Eroare: Nu sunt permise bucle.")
+            return None
+        if a[u - 1][v - 1] == 1:
+            print("Eroare: Muchie duplicata.")
+            return None
 
-            a[u - 1][v - 1] = 1
-            a[v - 1][u - 1] = 1
+        a[u - 1][v - 1] = 1
+        a[v - 1][u - 1] = 1
 
-        return a
-    except (ValueError, IndexError):
-        print("Eroare: Date invalide in fisier.")
-        return None
+    return a
 
 
 def calculeaza_grade(a):
     grade = []
-    for rand in a:
-        grade.append(sum(rand))
+    for i in range(len(a)):
+        s = 0
+        for j in range(len(a)):
+            s = s + a[i][j]
+        grade.append(s)
     return grade
 
 
@@ -77,17 +110,29 @@ a = citeste_retea("retea.txt")
 
 if a is not None:
     print("Matricea de adiacenta:")
-    for rand in a:
-        print(*rand)
+    for i in range(len(a)):
+        rand_text = ""
+        for j in range(len(a)):
+            rand_text = rand_text + str(a[i][j]) + " "
+        print(rand_text)
 
     grade = calculeaza_grade(a)
-    print("Grade:", *grade)
+    grade_text = ""
+    for g in grade:
+        grade_text = grade_text + str(g) + " "
+    print("Grade:", grade_text)
 
     vecini = gaseste_vecini(a)
-    print("Vecini:", vecini)
+    print("Vecinii fiecarui nod:")
+    for nod in vecini:
+        print("Nodul", nod, ":", vecini[nod])
 
     maxim, noduri_max = noduri_grad_maxim(grade)
-    print("Grad maxim:", maxim, "| Noduri:", *noduri_max)
+    print("Grad maxim:", maxim)
+    print("Noduri de grad maxim:", noduri_max)
 
     izolate = noduri_izolate(grade)
-    print("Noduri izolate:", izolate if izolate else "nu exista")
+    if len(izolate) == 0:
+        print("Noduri izolate: nu exista")
+    else:
+        print("Noduri izolate:", izolate)
